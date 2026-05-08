@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ORGANIZER
+  PARTICIPANT
+}
+
+enum QuestionType {
+  TEXT
+  IMAGE
+}
+
+enum AnswerType {
+  SINGLE
+  MULTIPLE
+}
+
+enum SessionStatus {
+  WAITING
+  ACTIVE
+  FINISHED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(PARTICIPANT)
+  createdAt    DateTime @default(now())
+
+  quizzes             Quiz[]
+  sessionParticipants SessionParticipant[]
+}
+
+model Quiz {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  category    String?
+  organizerId String
+  createdAt   DateTime  @default(now())
+
+  organizer User          @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  questions Question[]
+  sessions  QuizSession[]
+}
+
+model Question {
+  id         String       @id @default(uuid())
+  quizId     String
+  type       QuestionType @default(TEXT)
+  answerType AnswerType   @default(SINGLE)
+  text       String
+  imageUrl   String?
+  order      Int          @default(0)
+  timeLimit  Int          @default(30)
+  points     Int          @default(100)
+
+  quiz               Quiz                @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers            Answer[]
+  participantAnswers ParticipantAnswer[]
+}
+
+model Answer {
+  id         String  @id @default(uuid())
+  questionId String
+  text       String
+  isCorrect  Boolean @default(false)
+
+  question                 Question                  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  participantAnswerOptions ParticipantAnswerOption[]
+}
+
+model QuizSession {
+  id                   String        @id @default(uuid())
+  quizId               String
+  code                 String        @unique
+  status               SessionStatus @default(WAITING)
+  currentQuestionIndex Int           @default(-1)
+  startedAt            DateTime?
+  finishedAt           DateTime?
+  createdAt            DateTime      @default(now())
+
+  quiz         Quiz                 @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  participants SessionParticipant[]
+}
+
+model SessionParticipant {
+  id         String   @id @default(uuid())
+  sessionId  String
+  userId     String
+  joinedAt   DateTime @default(now())
+  totalScore Int      @default(0)
+
+  session            QuizSession         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  participantAnswers ParticipantAnswer[]
+
+  @@unique([sessionId, userId])
+}
+
+model ParticipantAnswer {
+  id                   String   @id @default(uuid())
+  sessionParticipantId String
+  questionId           String
+  answeredAt           DateTime @default(now())
+  earnedPoints         Int      @default(0)
+
+  sessionParticipant SessionParticipant        @relation(fields: [sessionParticipantId], references: [id], onDelete: Cascade)
+  question           Question                  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedOptions    ParticipantAnswerOption[]
+
+  @@unique([sessionParticipantId, questionId])
+}
+
+model ParticipantAnswerOption {
+  id                  String @id @default(uuid())
+  participantAnswerId String
+  answerId            String
+
+  participantAnswer ParticipantAnswer @relation(fields: [participantAnswerId], references: [id], onDelete: Cascade)
+  answer            Answer            @relation(fields: [answerId], references: [id], onDelete: Cascade)
+}
