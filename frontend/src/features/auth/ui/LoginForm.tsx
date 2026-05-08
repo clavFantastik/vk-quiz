@@ -83,7 +83,7 @@ export function LoginForm() {
               <p className="text-sm text-red-600">{error}</p>
             </div>
           )}
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white" disabled={isLoading}>
             {isLoading ? 'Входим...' : 'Войти'}
           </Button>
         </form>
@@ -91,7 +91,7 @@ export function LoginForm() {
       <CardFooter className="flex justify-center">
         <p className="text-sm text-muted-foreground">
           Нет аккаунта?{' '}
-          <Link href="/register" className="text-primary hover:underline font-medium">
+          <Link href="/register" className="text-purple-600 hover:text-purple-700 hover:underline font-medium">
             Зарегистрироваться
           </Link>
         </p>

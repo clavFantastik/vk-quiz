@@ -10,14 +10,9 @@ import { Edit, Trash2, Play, HelpCircle, BarChart2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QuizBadge } from '@/entities/quiz/ui/QuizBadge';
-import { Quiz } from '@/entities/quiz/model/types';
 import { deleteQuiz } from '../model/api';
 import { createSession } from '@/features/session-host/model/api';
-
-interface QuizCardProps {
-  quiz: Quiz;
-  onDeleted?: () => void;
-}
+import { QuizCardProps } from '../model/types';
 
 export function QuizCard({ quiz, onDeleted }: QuizCardProps) {
   const router = useRouter();
@@ -43,6 +38,7 @@ export function QuizCard({ quiz, onDeleted }: QuizCardProps) {
   };
 
   const activeSession = quiz.sessions?.[0] ?? null;
+  const sessionsCount = quiz._count?.sessions ?? 0;
 
   const handleStart = async () => {
     if (!session?.backendAccessToken) {
@@ -59,8 +55,8 @@ export function QuizCard({ quiz, onDeleted }: QuizCardProps) {
     try {
       const data = await createSession(quiz.id, session.backendAccessToken);
       router.push(`/quizzes/${quiz.id}/host?sessionId=${data.id}`);
-    } catch (err: any) {
-      alert('Не удалось создать сессию: ' + err.message);
+    } catch (err) {
+      alert('Не удалось создать сессию: ' + (err instanceof Error ? err.message : 'Неизвестная ошибка'));
       setIsStarting(false);
     }
   };
@@ -84,7 +80,7 @@ export function QuizCard({ quiz, onDeleted }: QuizCardProps) {
           </span>
           <span className="flex items-center gap-1.5">
             <BarChart2 className="h-4 w-4 text-primary" />
-            {quiz._count?.sessions ?? 0} сесс{quiz._count?.sessions === 1 ? 'ия' : [2, 3, 4].includes(quiz._count?.sessions % 10) && ![12, 13, 14].includes(quiz._count?.sessions % 100) ? 'ии' : 'ий'}
+            {sessionsCount} сесс{sessionsCount === 1 ? 'ия' : [2, 3, 4].includes(sessionsCount % 10) && ![12, 13, 14].includes(sessionsCount % 100) ? 'ии' : 'ий'}
           </span>
         </div>
         <p className="text-xs text-muted-foreground mt-2">

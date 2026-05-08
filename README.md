@@ -1,11 +1,11 @@
-# Quiz App — Платформа для квизов в реальном времени (как Kahoot)
+# КвизПлатформа — Платформа для квизов в реальном времени
 
 Full-stack приложение для квизов с поддержкой мультиплеера в реальном времени.
 
 ## Технологический стек
 
-- **Frontend**: Next.js 14 (App Router), FSD, TypeScript, Tailwind CSS, shadcn/ui, Zustand, Socket.IO client, NextAuth v5
-- **Backend**: NestJS, TypeScript, Prisma ORM, Socket.IO, Redis
+- **Frontend**: Next.js 14 (App Router), FSD, TypeScript, Tailwind CSS, shadcn/ui, Zustand, Socket.IO client, NextAuth v4
+- **Backend**: NestJS, TypeScript, Prisma ORM v7 (pg adapter), Socket.IO, Redis
 - **База данных**: PostgreSQL
 - **Инфраструктура**: Docker Compose, Nginx reverse proxy
 
@@ -21,6 +21,12 @@ Full-stack приложение для квизов с поддержкой му
 - Личный дашборд с историей игр
 
 ## Быстрый старт
+
+```bash
+docker compose up --build
+```
+
+или
 
 ```bash
 docker compose up --build
@@ -44,7 +50,9 @@ cp .env.example .env
 
 ```
 backend/
-├── prisma/schema.prisma      # Схема базы данных
+├── prisma/
+│   └── schema.prisma         # Схема базы данных
+├── prisma.config.ts           # Конфигурация Prisma v7 (datasource URL)
 ├── src/
 │   ├── modules/
 │   │   ├── auth/             # JWT-аутентификация
@@ -65,7 +73,7 @@ frontend/src/
 ├── widgets/                  # Составные UI-компоненты
 ├── features/                 # Бизнес-фичи
 ├── entities/                 # Бизнес-сущности
-└── shared/                   # Общие утилиты
+└── shared/                   # Общие утилиты и конфигурация
 ```
 
 ## API Endpoints
@@ -110,14 +118,16 @@ frontend/src/
 - `submit-answer` — `{ sessionId, questionId, answerIds[] }`
 
 ### Сервер → Клиент
-- `room-state` — `{ session, participants[] }`
-- `participant-joined` — `{ user }`
-- `session-started` — `{ question }`
-- `question-started` — `{ question, timeLimit, index, total }`
+- `room-state` — `{ session, participants[], activeQuestion?, leaderboard? }`
+- `participant-joined` — `{ userId, name, socketId }`
+- `participant-left` — `{ userId }`
+- `question-started` — `{ question, timeLimit, remainingTime, index, total }`
 - `timer-tick` — `{ remaining }`
-- `question-ended` — `{ correctAnswerIds[], scores[] }`
+- `answer-received` — `{ questionId, earnedPoints, isCorrect }`
+- `participant-answered` — `{ answeredCount, totalCount, liveLeaderboard[] }`
+- `question-ended` — `{ questionIndex, correctAnswerIds[], scores[], nextIn }`
 - `session-ended` — `{ leaderboard[] }`
-- `answer-received` — `{ earnedPoints }`
+- `error` — `{ message }`
 
 ## Разработка
 
@@ -125,7 +135,7 @@ frontend/src/
 ```bash
 cd backend
 npm install
-npx prisma migrate dev
+npx prisma db push
 npm run start:dev
 ```
 

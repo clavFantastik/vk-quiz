@@ -1,5 +1,5 @@
 import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-config';
+import { authOptions } from '@/shared/config/auth-options';
 import { Trophy, TrendingUp, Award, Users } from 'lucide-react';
 import Link from 'next/link';
 

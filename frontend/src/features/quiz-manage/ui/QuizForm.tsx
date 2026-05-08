@@ -11,16 +11,10 @@ import { Label } from '@/shared/ui/label';
 import { Quiz } from '@/entities/quiz/model/types';
 import { quizSchema, QuizFormData } from '../model/schemas';
 import { createQuiz, updateQuiz } from '../model/api';
+import { QuizFormProps } from '../model/types';
 import { QuestionList } from '@/features/question-manage/ui/QuestionList';
 import axiosInstance from '@/shared/api/axios-instance';
 import { BookOpen, Tag, AlignLeft, CheckCircle2 } from 'lucide-react';
-
-interface QuizFormProps {
-  mode?: 'create' | 'edit';
-  quizId?: string;
-  quiz?: Quiz;
-  onSuccess?: (quiz: Quiz) => void;
-}
 
 export function QuizForm({ mode = 'create', quizId, quiz, onSuccess }: QuizFormProps) {
   const router = useRouter();
@@ -104,8 +98,8 @@ export function QuizForm({ mode = 'create', quizId, quiz, onSuccess }: QuizFormP
           router.push(`/quizzes/${result.id}/edit`);
         }
       }
-    } catch (err: any) {
-      setError(err.message || 'Не удалось сохранить. Попробуйте снова.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось сохранить. Попробуйте снова.');
     } finally {
       setIsLoading(false);
     }

@@ -1,5 +1,5 @@
 import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-config';
+import { authOptions } from '@/shared/config/auth-options';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/shared/ui/button';

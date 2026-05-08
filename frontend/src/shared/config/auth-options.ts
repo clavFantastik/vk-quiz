@@ -67,7 +67,7 @@ export const authOptions: AuthOptions = {
     async session({ session, token }) {
       session.backendAccessToken = token.backendAccessToken;
       session.refreshToken = token.refreshToken;
-      session.user.role = token.role;
+      session.user.role = token.role as 'ORGANIZER' | 'PARTICIPANT';
       if (token.error) {
         (session as any).error = token.error;
       }

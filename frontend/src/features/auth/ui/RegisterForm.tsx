@@ -127,7 +127,7 @@ export function RegisterForm() {
               <p className="text-sm text-red-600">{error}</p>
             </div>
           )}
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white" disabled={isLoading}>
             {isLoading ? 'Регистрация...' : 'Создать аккаунт'}
           </Button>
         </form>
@@ -135,7 +135,7 @@ export function RegisterForm() {
       <CardFooter className="flex justify-center">
         <p className="text-sm text-muted-foreground">
           Уже есть аккаунт?{' '}
-          <Link href="/login" className="text-primary hover:underline font-medium">
+          <Link href="/login" className="text-purple-600 hover:text-purple-700 hover:underline font-medium">
             Войти
           </Link>
         </p>

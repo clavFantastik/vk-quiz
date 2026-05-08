@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-config';
+import { authOptions } from '@/shared/config/auth-options';
 import { Header } from '@/widgets/header/ui/Header';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
